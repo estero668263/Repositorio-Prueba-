@@ -1,319 +1,585 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Multi-Calculadora de Créditos Colombia (V2.0)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>DIELPRO Apps | Control de Obras y Proyectos</title>
+    <meta name="description" content="Software B2B para control financiero de obra, nómina, HSEQ y facturación electrónica DIAN para empresas de ingeniería en Colombia.">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="DIELPRO Apps: Control Total para Proyectos de Ingeniería">
+    <meta property="og:description" content="Centraliza el control financiero de obra, trazabilidad HSEQ y facturación electrónica DIAN.">
+    <meta property="og:type" content="website">
+
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
+        /* Variables y Reset */
+        :root {
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --success: #16a34a;
+            --error: #dc2626;
+            --bg-light: #f8fafc;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --radius: 8px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
         body {
-            background-color: #0f172a;
-            color: #f1f5f9;
-            padding: 20px;
-        }
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            background: #1e293b;
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            border: 1px solid #334155;
-        }
-        header {
-            text-align: center;
-            margin-bottom: 35px;
-            border-bottom: 1px solid #334155;
-            padding-bottom: 25px;
-        }
-        h1 { color: #38bdf8; font-size: 28px; margin-bottom: 8px; }
-        p.subtitle { color: #94a3b8; font-size: 14px; }
-        .badge {
-            background: #0284c7;
-            color: white;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            vertical-align: middle;
-            margin-left: 8px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 35px;
-        }
-        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-        .form-group {
-            margin-bottom: 22px;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #94a3b8;
-            font-size: 14px;
-        }
-        input, select {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            font-size: 15px;
-            background-color: #0f172a;
-            color: white;
-            transition: all 0.3s;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-        }
-        .results-box {
-            background-color: #0f172a;
-            border-radius: 12px;
-            padding: 25px;
-            border-top: 4px solid #38bdf8;
-        }
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 14px 0;
-            border-bottom: 1px solid #334155;
-        }
-        .result-item:last-child { border-bottom: none; }
-        .result-label { font-weight: 500; color: #94a3b8; }
-        .result-value { font-weight: 700; color: #f8fafc; font-size: 18px; }
-        .highlight { color: #34d399; font-size: 22px; }
-        .info-card {
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 20px;
-            font-size: 13px;
-            color: #cbd5e1;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            background-color: var(--white);
             line-height: 1.6;
         }
-        .tabs-container {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-            background: #0f172a;
-            padding: 6px;
-            border-radius: 8px;
-        }
-        .tab-btn {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: #94a3b8;
-            padding: 10px;
-            border-radius: 6px;
-            cursor: pointer;
+
+        h1, h2, h3, h4 { color: var(--primary); line-height: 1.2; }
+        a { text-decoration: none; color: var(--accent); }
+        
+        /* Layouts base */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .section { padding: 5rem 0; }
+        .section-light { background-color: var(--bg-light); }
+        .grid { display: grid; gap: 2rem; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+        
+        /* Botones */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
             font-weight: 600;
-            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
             transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
         }
-        .tab-btn.active {
-            background: #38bdf8;
-            color: #0f172a;
+        .btn-primary { background: var(--accent); color: var(--white); }
+        .btn-primary:hover, .btn-primary:focus { background: var(--accent-hover); outline: 2px solid var(--primary); outline-offset: 2px;}
+        .btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-light); }
+        .btn-submit { width: 100%; margin-top: 1rem; }
+
+        /* Navegación */
+        header { padding: 1.5rem 0; border-bottom: 1px solid var(--border); }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+
+        /* Hero */
+        .hero { text-align: center; padding: 6rem 0; }
+        .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+        .hero p { font-size: 1.25rem; color: var(--text-muted); max-width: 800px; margin: 0 auto 2.5rem; }
+        .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+        /* Prueba Social */
+        .social-proof { text-align: center; padding: 3rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .social-proof p { font-weight: 600; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .logos { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; opacity: 0.6; }
+        
+        /* Tarjetas & Modulos */
+        .card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            height: 100%;
+        }
+        .card h3 { font-size: 1.25rem; margin-bottom: 1rem; }
+        .card ul { list-style: none; margin-bottom: 1.5rem; }
+        .card li { margin-bottom: 0.5rem; position: relative; padding-left: 1.5rem; }
+        .card li::before { content: "✓"; position: absolute; left: 0; color: var(--success); font-weight: bold; }
+        .metric { font-size: 0.875rem; font-weight: 600; color: var(--accent); background: #eff6ff; padding: 0.5rem; border-radius: 4px; display: inline-block;}
+        
+        /* Dashboard Mockup SVG */
+        .mockup-container { margin-top: 4rem; background: var(--primary-light); padding: 1rem; border-radius: 12px; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .mockup-browser { background: var(--white); border-radius: 8px; overflow: hidden; }
+        .mockup-header { background: #cbd5e1; height: 1.5rem; display: flex; align-items: center; padding: 0 1rem; gap: 0.25rem;}
+        .mockup-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+        .mockup-body { padding: 2rem; }
+        
+        /* Accordion FAQ */
+        .faq-item { border-bottom: 1px solid var(--border); }
+        .faq-question { width: 100%; text-align: left; padding: 1.5rem 0; background: none; border: none; font-size: 1.125rem; font-weight: 600; color: var(--primary); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .faq-answer-inner { padding-bottom: 1.5rem; color: var(--text-muted); }
+        .faq-question[aria-expanded="true"] + .faq-answer { max-height: 500px; }
+        .faq-icon { transition: transform 0.3s; }
+        .faq-question[aria-expanded="true"] .faq-icon { transform: rotate(45deg); }
+
+        /* Formulario B2B */
+        .form-wrapper { background: var(--white); padding: 3rem; border-radius: var(--radius); box-shadow: var(--shadow); max-width: 600px; margin: 0 auto; }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.875rem; }
+        input[type="text"], input[type="email"], input[type="tel"], input[type="number"], select {
+            width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 4px; font-family: inherit; font-size: 1rem;
+        }
+        input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem; }
+        .checkbox-label { display: flex; align-items: center; gap: 0.5rem; font-weight: normal; cursor: pointer; }
+        
+        /* Estados del formulario */
+        .form-msg { padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; display: none; font-weight: 600; }
+        .msg-error { background: #fef2f2; color: var(--error); border: 1px solid #fecaca; }
+        .msg-success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+        .is-loading { opacity: 0.7; pointer-events: none; }
+        .is-hidden { display: none; }
+
+        /* Footer */
+        footer { background: var(--primary); color: var(--white); padding: 3rem 0; font-size: 0.875rem; }
+        .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+        footer a { color: #94a3b8; }
+        footer a:hover { color: var(--white); }
+        
+        /* Honeypot */
+        .hp-field { position: absolute; left: -9999px; }
+
+        @media (max-width: 768px) {
+            .section { padding: 3rem 0; }
+            .form-wrapper { padding: 1.5rem; }
+            .checkbox-group { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Simulador Multicrédito Colombiano <span class="badge">V2.0 PRO</span></h1>
-            <p class="subtitle">Simulación avanzada: Vivienda, Vehículo, Consumo y Tarjetas con tasas de usura y seguros estimados</p>
-        </header>
 
-        <div class="tabs-container">
-            <button class="tab-btn active" onclick="cambiarTipo('hipotecario')">🏠 Hipotecario / Leasing</button>
-            <button class="tab-btn" onclick="cambiarTipo('vehiculo')">🚗 Vehículo</button>
-            <button class="tab-btn" onclick="cambiarTipo('libre')">💰 Libre Inversión</button>
-            <button class="tab-btn" onclick="cambiarTipo('tarjeta')">💳 Tarjeta de Crédito</button>
+    <header>
+        <div class="container nav-container">
+            <div class="logo">DIELPRO Apps</div>
+            <nav>
+                <a href="#contacto" class="btn btn-primary">Solicitar demo</a>
+            </nav>
         </div>
-        
-        <div class="grid">
-            <div>
-                <div class="form-group">
-                    <label id="lblMonto" for="montoPrincipal">Monto Total del Crédito / Valor Inmueble ($ COP)</label>
-                    <input type="number" id="montoPrincipal" value="150000000" step="5000000">
-                </div>
-                
-                <div class="form-group" id="divCuotaInicial">
-                    <label for="cuotaInicial">Cuota Inicial ($ COP)</label>
-                    <input type="number" id="cuotaInicial" value="45000000" step="5000000">
-                </div>
+    </header>
 
-                <div class="form-group" id="divAmortizacion">
-                    <label for="tipoSistema">Modalidad de Moneda</label>
-                    <select id="tipoSistema">
-                        <option value="pesos">Pesos Colombianos (Cuota Fija)</option>
-                        <option value="uvr">UVR (Indexado a Inflación / IPC)</option>
-                    </select>
-                </div>
+    <main>
+        <!-- Hero Section -->
+        <section class="section hero container">
+            <h1>Deja de gestionar tus proyectos de ingeniería a ciegas y en Excel.</h1>
+            <p>Centraliza el control financiero de obra, la nómina de tus cuadrillas, la trazabilidad HSEQ y la facturación electrónica DIAN en una sola plataforma. Detecta sobrecostos antes de que el proyecto termine.</p>
+            <div class="hero-actions">
+                <a href="#contacto" class="btn btn-primary">Solicitar demo</a>
+                <a href="#modulos" class="btn btn-secondary">Ver módulos</a>
+            </div>
 
-                <div class="form-group">
-                    <label for="tasaAnual">Tasa de Interés Nominal/Efectiva Propuesta (E.A. %)</label>
-                    <input type="number" id="tasaAnual" value="11.8" step="0.05">
-                </div>
+            <!-- Mockup simplificado -->
+            <div class="mockup-container">
+                <div class="mockup-browser">
+                    <div class="mockup-header">
+                        <div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div>
+                    </div>
+                    <div class="mockup-body">
+                        <svg viewBox="0 0 800 200" width="100%" height="auto" aria-hidden="true">
+                            <rect width="100%" height="100%" fill="#f8fafc" rx="4"/>
+                            <text x="20" y="30" font-family="sans-serif" font-size="14" font-weight="bold" fill="#334155">KPIs del Proyecto: Planta Solar FV 990 kW (Conectada a red)</text>
+                            <!-- Barra Avance -->
+                            <text x="20" y="70" font-family="sans-serif" font-size="12" fill="#64748b">Avance Físico (85%) vs Financiero (92%) - ¡Alerta de sobrecosto en montaje!</text>
+                            <rect x="20" y="85" width="760" height="20" fill="#e2e8f0" rx="10"/>
+                            <rect x="20" y="85" width="700" height="20" fill="#dc2626" rx="10"/>
+                            <rect x="20" y="85" width="640" height="20" fill="#16a34a" rx="10"/>
+                            <!-- Cards chicas -->
+                            <rect x="20" y="130" width="200" height="50" fill="#ffffff" stroke="#e2e8f0" rx="4"/>
+                            <text x="35" y="150" font-family="sans-serif" font-size="10" fill="#64748b">EAC (Estimado a Término)</text>
+                            <text x="35" y="170" font-family="sans-serif" font-size="16" font-weight="bold" fill="#dc2626">+ 12% Desviación</text>
 
-                <div class="form-group">
-                    <label id="lblPlazo" for="plazo">Plazo de Amortización (Meses)</label>
-                    <input type="number" id="plazo" value="180" min="1" max="360">
+                            <rect x="240" y="130" width="200" height="50" fill="#ffffff" stroke="#e2e8f0" rx="4"/>
+                            <text x="255" y="150" font-family="sans-serif" font-size="10" fill="#64748b">LTIFR (Accidentalidad)</text>
+                            <text x="255" y="170" font-family="sans-serif" font-size="16" font-weight="bold" fill="#16a34a">0.0 (Cero Eventos)</text>
+                        </svg>
+                    </div>
                 </div>
+            </div>
+        </section>
 
-                <div class="form-group">
-                    <label for="seguroMes">Seguro de Vida Obligatorio + Todo Riesgo Estimado (Mensual $ COP)</label>
-                    <input type="number" id="seguroMes" value="45000" step="5000">
+        <!-- Social Proof -->
+        <section class="social-proof section-light">
+            <div class="container">
+                <p>Más de {X} proyectos de ingeniería, plantas eléctricas y producción (incluyendo normativas UL para exportación a USA) controlados en {Región/País}.</p>
+                <div class="logos">
+                    <span>[Logo Empresa 1]</span>
+                    <span>[Logo Empresa 2]</span>
+                    <span>[Logo Empresa 3]</span>
+                    <span>[Logo Empresa 4]</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problema vs Solución -->
+        <section class="section container">
+            <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2rem;">El terreno vs. La oficina: Por qué Excel ya no es suficiente</h2>
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3 style="color: var(--error)">El Dolor</h3>
+                    <ul>
+                        <li><strong>Sobrecostos ocultos:</strong> Descuadre entre el avance físico de la obra y el flujo de caja ejecutado.</li>
+                        <li><strong>Riesgo HSEQ:</strong> Inspecciones en papel que se pierden, dificultando auditorías de accidentalidad.</li>
+                        <li><strong>Cuellos de botella tributarios:</strong> Facturación desconectada del hito de obra.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--success)">La Solución</h3>
+                    <ul>
+                        <li><strong>Control en tiempo real:</strong> Cruce automático de horas-hombre, materiales y subcontratos vs. presupuesto.</li>
+                        <li><strong>Trazabilidad documental:</strong> Matrices y reportes digitales alineados a la Res. 0312/2019.</li>
+                        <li><strong>Facturación nativa DIAN:</strong> Emisión integrada al estado de cobro del proyecto, vital contra cumplimiento COD.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Módulos -->
+        <section id="modulos" class="section section-light">
+            <div class="container">
+                <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2rem;">Módulos diseñados para la ingeniería de servicios</h2>
+                <div class="grid grid-3">
+                    <div class="card">
+                        <h3>Proyectos y Activos</h3>
+                        <p>Controla cronograma, avance de obra en campo o en planta de producción, y costeo por centro de costos.</p>
+                        <br>
+                        <p><strong>Evita:</strong> Márgenes negativos por retrabajos no detectados.</p>
+                        <br>
+                        <span class="metric">Métrica: Desviación de Costo a Término (EAC)</span>
+                    </div>
+                    <div class="card">
+                        <h3>HSEQ y Seguridad</h3>
+                        <p>Controla permisos de trabajo, EPPs y reportes de actos inseguros desde el terreno.</p>
+                        <br>
+                        <p><strong>Evita:</strong> Multas del MinTrabajo y suspensiones de obra.</p>
+                        <br>
+                        <span class="metric">Métrica: Índice de Frecuencia (LTIFR)</span>
+                    </div>
+                    <div class="card">
+                        <h3>Tributario / Facturación</h3>
+                        <p>Facturación electrónica DIAN por hitos de proyecto y recepción de proveedores.</p>
+                        <br>
+                        <p><strong>Evita:</strong> Sanciones fiscales y rechazos en radicación.</p>
+                        <br>
+                        <span class="metric">Métrica: Cartera vencida > 30 días</span>
+                    </div>
+                    <div class="card">
+                        <h3>Nómina y Cuadrillas</h3>
+                        <p>Controla turnos, recargos, horas extra y viáticos de personal operativo y cuadrillas especializadas.</p>
+                        <br>
+                        <p><strong>Evita:</strong> Pagos mal liquidados y demandas laborales.</p>
+                        <br>
+                        <span class="metric">Métrica: Costo laboral vs Presupuesto</span>
+                    </div>
+                    <div class="card">
+                        <h3>Administrativo y Flujo</h3>
+                        <p>Controla el flujo de caja global, cuentas por pagar y flujos de aprobación.</p>
+                        <br>
+                        <p><strong>Evita:</strong> Falta de liquidez para suministro de obra.</p>
+                        <br>
+                        <span class="metric">Métrica: Flujo de caja libre</span>
+                    </div>
+                    <div class="card">
+                        <h3>Ventas y CRM</h3>
+                        <p>Controla licitaciones, cotizaciones de tableros/montajes y proyecciones de adjudicación.</p>
+                        <br>
+                        <p><strong>Evita:</strong> Perder el seguimiento a propuestas críticas.</p>
+                        <br>
+                        <span class="metric">Métrica: Win Rate (Tasa de conversión)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cumplimiento y Diferenciales -->
+        <section class="section container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Cumplimiento Normativo Local Integrado</h2>
+            <div style="max-width: 800px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center;">
+                <span class="metric" style="font-size: 1rem; padding: 0.75rem 1rem; background: var(--bg-light); color: var(--primary); border: 1px solid var(--border);">Facturación Electrónica DIAN V1.8</span>
+                <span class="metric" style="font-size: 1rem; padding: 0.75rem 1rem; background: var(--bg-light); color: var(--primary); border: 1px solid var(--border);">SG-SST (Res. 0312/2019)</span>
+                <span class="metric" style="font-size: 1rem; padding: 0.75rem 1rem; background: var(--bg-light); color: var(--primary); border: 1px solid var(--border);">Diseño alineado a ISO 9001/45001</span>
+                <span class="metric" style="font-size: 1rem; padding: 0.75rem 1rem; background: var(--bg-light); color: var(--primary); border: 1px solid var(--border);">Soporte Multicentro de Costos</span>
+            </div>
+        </section>
+
+        <!-- Pricing -->
+        <section class="section section-light" style="text-align: center;">
+            <div class="container">
+                <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Modelo de Precios</h2>
+                <p style="font-size: 1.25rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem;">Sabemos que cada constructora o firma de ingeniería es distinta. Nuestro modelo se ajusta al volumen de tu operación y usuarios activos.</p>
+                <div class="card" style="max-width: 500px; margin: 0 auto; border-color: var(--accent); border-width: 2px;">
+                    <h3 style="font-size: 1.5rem;">DIELPRO Apps Corporate</h3>
+                    <p style="margin-bottom: 2rem;">Acceso completo a todos los módulos y usuarios ilimitados en campo.</p>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 2rem;">Precio bajo cotización</div>
+                    <a href="#contacto" class="btn btn-primary" style="width: 100%;">Evaluar mi caso</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section container" style="max-width: 800px;">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Preguntas Frecuentes</h2>
+            
+            <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">
+                    ¿Por qué pagar esto si ya uso Excel?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Excel no te avisa si una cuadrilla superó las horas extra presupuestadas ni te genera el XML para la DIAN de forma automatizada. El software cruza la operación técnica en campo con la contabilidad de la oficina automáticamente.</div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">
+                    ¿Cuánto tarda la implementación?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Típicamente entre 2 y 4 semanas. Es un despliegue ágil, ideal para iniciar y tener control inmediato en contratos de obra eléctrica rápidos de tres a cuatro meses sin curvas de aprendizaje largas.</div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">
+                    ¿Qué pasa si en la obra no hay internet?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Los módulos orientados al personal de campo (como HSEQ y reportes de turno) cuentan con capacidad de captura offline. La información se sincroniza automáticamente al recuperar la conexión en el campamento base.</div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">
+                    ¿Quién es el dueño de la información?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Tu empresa es la dueña absoluta de los datos. Están alojados en servidores seguros (AWS/GCP) con encriptación en reposo y backups diarios. Puedes solicitar la exportación de tu base de datos en cualquier momento.</div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">
+                    ¿Se integra con mi software contable actual?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Sí, el sistema cuenta con exportación de archivos planos estandarizados y APIs para sincronizar comprobantes contables con los ERPs y sistemas contables más comunes en Colombia.</div>
                 </div>
             </div>
             
-            <div>
-                <h2 style="font-size: 18px; margin-bottom: 15px; color: #38bdf8;">Análisis Financiero del Escenario</h2>
-                <div class="results-box">
-                    <div class="result-item">
-                        <span class="result-label">Capital Neto a Financiar</span>
-                        <span class="result-value" id="resFinanciar">$ 0</span>
-                    </div>
-                    <div class="result-item">
-                        <span class="result-label">Tasa Periódica Mes Vencido (M.V.)</span>
-                        <span class="result-value" id="resTasaMes">0.00%</span>
-                    </div>
-                    <div class="result-item">
-                        <span class="result-label">Cuota Base (Solo Capital + Interés)</span>
-                        <span class="result-value" id="resCuotaBase">$ 0</span>
-                    </div>
-                    <div class="result-item">
-                        <span class="result-label">Seguros Mensuales Adicionados</span>
-                        <span class="result-value" id="resSeguro">$ 0</span>
-                    </div>
-                    <div class="result-item" style="background: rgba(52, 211, 153, 0.05); padding: 10px; border-radius: 6px;">
-                        <span class="result-label" style="color: #34d399; font-weight: 600;">CUOTA MENSUAL TOTAL</span>
-                        <span class="result-value highlight" id="resCuotaTotal">$ 0</span>
-                    </div>
-                    <div class="result-item">
-                        <span class="result-label">Costo Total de Intereses Generados</span>
-                        <span class="result-value" id="resIntereses">$ 0</span>
-                    </div>
-                </div>
-                
-                <div class="info-card" id="infoDinamica">
-                    <strong>Análisis del Sistema:</strong> Los créditos hipotecarios en Colombia permiten plazos amplios y tasas competitivas. Recuerde validar si aplica a subsidios del gobierno (Mi Casa Ya / Cobertura FRECH).
+            <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">
+                    ¿Cómo manejan la migración de datos históricos?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Proveemos plantillas estructuradas en CSV/Excel. Nuestro equipo de onboarding se encarga de cargar tus presupuestos base, catálogo de proveedores y bases de empleados sin detener tu operación actual.</div>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
 
+        <!-- Formulario de Captura -->
+        <section id="contacto" class="section section-light">
+            <div class="container">
+                <div class="form-wrapper">
+                    <h2 style="text-align: center; margin-bottom: 1rem;">Solicita una Demostración</h2>
+                    <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Evalúa cómo nuestro software se adapta a la estructura de costos de tus proyectos.</p>
+                    
+                    <div id="form-message" class="form-msg"></div>
+
+                    <form id="lead-form" novalidate>
+                        <!-- Honeypot -->
+                        <input type="text" name="_hp_email" id="_hp_email" class="hp-field" tabindex="-1" autocomplete="off">
+                        
+                        <div class="form-group">
+                            <label for="nombre">Nombre completo *</label>
+                            <input type="text" id="nombre" name="nombre" required placeholder="Ej: Carlos Mendoza">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="empresa">Empresa *</label>
+                            <input type="text" id="empresa" name="empresa" required placeholder="Razón social">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cargo">Cargo *</label>
+                            <select id="cargo" name="cargo" required>
+                                <option value="">Selecciona tu rol...</option>
+                                <option value="Gerente General / CEO">Gerente General / CEO</option>
+                                <option value="Director de Proyectos">Director de Proyectos</option>
+                                <option value="Gerente Financiero / CFO">Gerente Financiero / CFO</option>
+                                <option value="Líder HSEQ">Líder HSEQ</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="correo_corporativo">Correo corporativo *</label>
+                            <input type="email" id="correo_corporativo" name="correo_corporativo" required placeholder="usuario@tuempresa.com.co">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="telefono">Teléfono móvil *</label>
+                            <input type="tel" id="telefono" name="telefono" required placeholder="+57 300 000 0000">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="proyectos_activos">Número de proyectos/obras activas *</label>
+                            <input type="number" id="proyectos_activos" name="proyectos_activos" min="0" required placeholder="Ej: 4">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Módulos de mayor interés *</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label"><input type="checkbox" name="modulos" value="Proyectos y Activos"> Proyectos y Activos</label>
+                                <label class="checkbox-label"><input type="checkbox" name="modulos" value="HSEQ"> HSEQ</label>
+                                <label class="checkbox-label"><input type="checkbox" name="modulos" value="Tributario"> Tributario (Fact. Electrónica)</label>
+                                <label class="checkbox-label"><input type="checkbox" name="modulos" value="Nómina"> Nómina</label>
+                                <label class="checkbox-label"><input type="checkbox" name="modulos" value="Administrativo"> Administrativo (Flujo Caja)</label>
+                                <label class="checkbox-label"><input type="checkbox" name="modulos" value="Ventas"> Ventas / Licitaciones</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-submit" id="submit-btn">Agendar Demo</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-grid">
+            <div>
+                <div class="logo" style="color: white; margin-bottom: 1rem;">DIELPRO Apps</div>
+                <p style="color: #94a3b8; max-width: 300px;">Transformando la ejecución de proyectos de ingeniería eléctrica, civil y plantas de producción en Colombia a través del control de datos.</p>
+            </div>
+            <div>
+                <h4 style="color: white; margin-bottom: 1rem;">Enlaces</h4>
+                <ul style="list-style: none; display: grid; gap: 0.5rem;">
+                    <li><a href="#modulos">Módulos del Sistema</a></li>
+                    <li><a href="#contacto">Contacto Comercial</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="color: white; margin-bottom: 1rem;">Legal</h4>
+                <ul style="list-style: none; display: grid; gap: 0.5rem;">
+                    <li><a href="#">Política de Tratamiento de Datos</a></li>
+                    <li><a href="#">Términos y Condiciones</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica de UI e Integración API -->
     <script>
-        let tipoCreditoActivo = 'hipotecario';
+        document.addEventListener('DOMContentLoaded', () => {
+            // FAQ Accordion logic
+            const faqQuestions = document.querySelectorAll('.faq-question');
+            faqQuestions.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const expanded = btn.getAttribute('aria-expanded') === 'true';
+                    faqQuestions.forEach(b => b.setAttribute('aria-expanded', 'false'));
+                    btn.setAttribute('aria-expanded', !expanded);
+                });
+            });
 
-        function cambiarTipo(tipo) {
-            tipoCreditoActivo = tipo;
-            
-            // Actualizar botones de pestañas
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            // Form Logic
+            const form = document.getElementById('lead-form');
+            const submitBtn = document.getElementById('submit-btn');
+            const msgBox = document.getElementById('form-message');
 
-            // Modificar visibilidad y valores sugeridos según la modalidad colombiana estándar
-            const divCuotaInicial = document.getElementById('divCuotaInicial');
-            const divAmortizacion = document.getElementById('divAmortizacion');
-            const lblMonto = document.getElementById('lblMonto');
-            const lblPlazo = document.getElementById('lblPlazo');
-            
-            if (tipo === 'hipotecario') {
-                lblMonto.textContent = "Valor del Inmueble ($ COP)";
-                lblPlazo.textContent = "Plazo de Amortización (Meses)";
-                divCuotaInicial.style.display = 'block';
-                divAmortizacion.style.display = 'block';
-                document.getElementById('montoPrincipal').value = "150000000";
-                document.getElementById('cuotaInicial').value = "45000000";
-                document.getElementById('tasaAnual').value = "11.5";
-                document.getElementById('plazo').value = "240";
-                document.getElementById('seguroMes').value = "55000";
-                document.getElementById('infoDinamica').innerHTML = "<strong>Análisis del Sistema:</strong> Financiamiento máx del 70% para vivienda NO VIS y 80% para VIS. Estabilidad a largo plazo mediante cuotas fijas en pesos.";
-            } else if (tipo === 'vehiculo') {
-                lblMonto.textContent = "Monto a Financiar el Vehículo ($ COP)";
-                lblPlazo.textContent = "Plazo de Amortización (Meses)";
-                divCuotaInicial.style.display = 'none';
-                divAmortizacion.style.display = 'none';
-                document.getElementById('montoPrincipal').value = "60000000";
-                document.getElementById('tasaAnual').value = "15.5";
-                document.getElementById('plazo').value = "72";
-                document.getElementById('seguroMes').value = "80000"; // Incluye póliza auto todo riesgo endosada
-                document.getElementById('infoDinamica').innerHTML = "<strong>Análisis del Sistema:</strong> El crédito de vehículo suele exigir pignoración del automotor. Las tasas varían si el carro es nuevo o usado.";
-            } else if (tipo === 'libre') {
-                lblMonto.textContent = "Monto del Crédito de Consumo ($ COP)";
-                lblPlazo.textContent = "Plazo Solicitado (Meses)";
-                divCuotaInicial.style.display = 'none';
-                divAmortizacion.style.display = 'none';
-                document.getElementById('montoPrincipal').value = "20000000";
-                document.getElementById('tasaAnual').value = "22.0";
-                document.getElementById('plazo').value = "48";
-                document.getElementById('seguroMes').value = "15000";
-                document.getElementById('infoDinamica').innerHTML = "<strong>Análisis del Sistema:</strong> Libre inversión/Consumo. Tasas más elevadas sujetas al perfil de riesgo. Alerta con la tasa de usura fijada por la Superfinanciera.";
-            } else if (tipo === 'tarjeta') {
-                lblMonto.textContent = "Cupo Utilizado / Avance / Compra ($ COP)";
-                lblPlazo.textContent = "Diferido a Cuotas (Meses)";
-                divCuotaInicial.style.display = 'none';
-                divAmortizacion.style.display = 'none';
-                document.getElementById('montoPrincipal').value = "5000000";
-                document.getElementById('tasaAnual').value = "28.5"; // Cercano a la usura habitual de tarjetas
-                document.getElementById('plazo').value = "24";
-                document.getElementById('seguroMes').value = "6000"; // Seguro de cartera común
-                document.getElementById('infoDinamica').innerHTML = "<strong>Análisis del Sistema:</strong> Compras diferidas a 1 sola cuota por lo general no generan intereses corrientes en Colombia. Evite los avances en efectivo debido a su alto costo inmediato.";
-            }
-            
-            calcularTodo();
-        }
+            const FREE_DOMAINS = ['gmail.com', 'hotmail.com', 'yahoo.com', 'outlook.com', 'live.com'];
 
-        function calcularTodo() {
-            const montoPrincipal = parseFloat(document.getElementById('montoPrincipal').value) || 0;
-            const cuotaInicial = tipoCreditoActivo === 'hipotecario' ? (parseFloat(document.getElementById('cuotaInicial').value) || 0) : 0;
-            const tasaAnual = parseFloat(document.getElementById('tasaAnual').value) || 0;
-            const plazo = parseInt(document.getElementById('plazo').value) || 0;
-            const seguroMes = parseFloat(document.getElementById('seguroMes').value) || 0;
-
-            const capitalFinanciar = montoPrincipal - cuotaInicial;
-            document.getElementById('resFinanciar').textContent = '$ ' + capitalFinanciar.toLocaleString('es-CO');
-
-            if (capitalFinanciar <= 0 || plazo <= 0 || tasaAnual <= 0) {
-                document.getElementById('resCuotaBase').textContent = "$ 0";
-                document.getElementById('resCuotaTotal').textContent = "$ 0";
-                document.getElementById('resIntereses').textContent = "$ 0";
-                return;
+            function showMessage(text, type) {
+                msgBox.textContent = text;
+                msgBox.className = `form-msg msg-${type}`;
+                msgBox.style.display = 'block';
+                msgBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
 
-            // Convertir de Efectiva Anual (E.A) a Mensual Vencida (M.V)
-            const tasaMensual = Math.pow(1 + (tasaAnual / 100), 1 / 12) - 1;
-            document.getElementById('resTasaMes').textContent = (tasaMensual * 100).toFixed(2) + '%';
+            function getUTMParams() {
+                const params = new URLSearchParams(window.location.search);
+                return {
+                    utm_source: params.get('utm_source') || null,
+                    utm_medium: params.get('utm_medium') || null,
+                    utm_campaign: params.get('utm_campaign') || null
+                };
+            }
 
-            // Cálculo de la cuota base usando amortización constante (sistema francés)
-            const cuotaBase = (capitalFinanciar * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -plazo));
-            const cuotaTotal = cuotaBase + seguroMes;
-            const totalIntereses = (cuotaBase * plazo) - capitalFinanciar;
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                msgBox.style.display = 'none';
 
-            document.getElementById('resCuotaBase').textContent = '$ ' + Math.round(cuotaBase).toLocaleString('es-CO');
-            document.getElementById('resSeguro').textContent = '$ ' + Math.round(seguroMes).toLocaleString('es-CO');
-            document.getElementById('resCuotaTotal').textContent = '$ ' + Math.round(cuotaTotal).toLocaleString('es-CO');
-            document.getElementById('resIntereses').textContent = '$ ' + Math.round(totalIntereses).toLocaleString('es-CO');
-        }
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
 
-        // Listener para recálculo dinámico en cualquier interacción
-        document.querySelectorAll('input, select').forEach(element => {
-            element.addEventListener('input', calcularTodo);
+                const formData = new FormData(form);
+                const modulos = formData.getAll('modulos');
+                const correo = formData.get('correo_corporativo').toLowerCase().trim();
+                const honeypot = formData.get('_hp_email');
+
+                if (modulos.length === 0) {
+                    showMessage('Por favor selecciona al menos un módulo de interés.', 'error');
+                    return;
+                }
+
+                const dominio = correo.split('@')[1];
+                if (FREE_DOMAINS.includes(dominio)) {
+                    showMessage('Por favor utiliza un correo corporativo. No aceptamos dominios gratuitos.', 'error');
+                    return;
+                }
+
+                const payload = {
+                    nombre: formData.get('nombre').trim(),
+                    empresa: formData.get('empresa').trim(),
+                    cargo: formData.get('cargo'),
+                    correo_corporativo: correo,
+                    telefono: formData.get('telefono').trim(),
+                    proyectos_activos: parseInt(formData.get('proyectos_activos'), 10),
+                    modulos_interes: modulos,
+                    honeypot: honeypot,
+                    ...getUTMParams()
+                };
+
+                form.classList.add('is-loading');
+                submitBtn.textContent = 'Enviando...';
+
+                try {
+                    const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:8000' : 'https://api.tu-dominio.com';
+                    
+                    const response = await fetch(`${API_URL}/api/leads`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        form.reset();
+                        form.style.display = 'none';
+                        showMessage('¡Gracias! Hemos recibido tu solicitud. Un consultor técnico se pondrá en contacto contigo pronto.', 'success');
+                    } else if (response.status === 422) {
+                        showMessage(data.detail || 'Error de validación en los datos enviados.', 'error');
+                    } else if (response.status === 429) {
+                        showMessage('Demasiados intentos. Por favor, intenta de nuevo más tarde.', 'error');
+                    } else {
+                        throw new Error(data.detail || 'Error en el servidor');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showMessage('Ocurrió un error de red. Verifica tu conexión o intenta más tarde.', 'error');
+                } finally {
+                    form.classList.remove('is-loading');
+                    submitBtn.textContent = 'Agendar Demo';
+                }
+            });
         });
-
-        // Inicialización en la carga original
-        calcularTodo();
     </script>
 </body>
 </html>
