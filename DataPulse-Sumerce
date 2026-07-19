@@ -1,0 +1,211 @@
+/**
+ * DataPulse Suite — Backend Apps Script
+ * Reconstruido a partir de las acciones consumidas por consumirApiBack() en el HTML.
+ * Usa la hoja de cálculo activa (el Sheet donde está contenedor este script) como base de datos.
+ */
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', mensaje: 'DataPulse backend activo' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var body;
+  try {
+    body = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return respond(false, null, 'Body inválido: ' + err.message);
+  }
+
+  try {
+    var result;
+    switch (body.action) {
+      case 'login':                   result = login(body); break;
+      case 'obtenerDatosDashboard':   result = obtenerDatosDashboard(); break;
+      case 'guardarOrganizacion':     result = guardarOrganizacion(body); break;
+      case 'crearProducto':           result = crearProducto(body); break;
+      case 'crearVendedor':           result = crearVendedor(body); break;
+      case 'registrarVenta':          result = registrarVenta(body); break;
+      case 'guardarObjetivo':         result = guardarObjetivo(body); break;
+      case 'actualizarAvanceOKR':     result = actualizarAvanceOKR(body); break;
+      case 'guardarConfig':           result = guardarConfig(body); break;
+      default:
+        return respond(false, null, 'Acción no reconocida: ' + body.action);
+    }
+    return respond(true, result, null);
+  } catch (err) {
+    return respond(false, null, err.message);
+  }
+}
+
+function respond(success, data, error) {
+  return ContentService.createTextOutput(JSON.stringify({ success: success, data: data, error: error }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getSheet(name, headers) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(headers);
+  }
+  return sh;
+}
+
+/* ---------- LOGIN / ORGANIZACIÓN ---------- */
+
+function login(body) {
+  var sh = getSheet('Usuarios', ['idUsuario', 'correo', 'fecha']);
+  var data = sh.getDataRange().getValues();
+  var found = false;
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0] === body.idUsuario) { found = true; break; }
+  }
+  if (!found) {
+    sh.appendRow([body.idUsuario, body.correo, new Date()]);
+  }
+
+  var orgSheet = getSheet('Organizacion', ['json']);
+  var orgRaw = orgSheet.getRange(2, 1).getValue();
+  var esNuevo = !orgRaw;
+  var organizacion = orgRaw ? JSON.parse(orgRaw) : null;
+
+  return { idUsuario: body.idUsuario, esNuevo: esNuevo, organizacion: organizacion };
+}
+
+function guardarOrganizacion(body) {
+  var sh = getSheet('Organizacion', ['json']);
+  sh.getRange(2, 1).setValue(JSON.stringify(body.orgData));
+  return { nombreEmpresa: body.orgData.nombreEmpresa };
+}
+
+/* ---------- DASHBOARD (lectura agregada) ---------- */
+
+function obtenerDatosDashboard() {
+  var cfgSheet = getSheet('Config', ['mistralKey']);
+  var orgSheet = getSheet('Organizacion', ['json']);
+  var orgRaw = orgSheet.getRange(2, 1).getValue();
+
+  return {
+    productos: readProductos(),
+    vendedores: readVendedores(),
+    ventas: readVentas(),
+    objetivos: readObjetivos(),
+    organizacion: orgRaw ? JSON.parse(orgRaw) : {},
+    mistralKey: cfgSheet.getRange(2, 1).getValue() || ''
+  };
+}
+
+/* ---------- PRODUCTOS ---------- */
+
+function crearProducto(body) {
+  var sh = getSheet('Productos', ['id', 'nombre', 'stockInicial', 'precio', 'vendidos']);
+  var id = 'P-' + new Date().getTime();
+  sh.appendRow([id, body.producto.nombre, Number(body.producto.stockInicial), Number(body.producto.precio), 0]);
+  return { id: id };
+}
+
+function readProductos() {
+  var sh = getSheet('Productos', ['id', 'nombre', 'stockInicial', 'precio', 'vendidos']);
+  var data = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < data.length; i++) {
+    out.push({ id: data[i][0], nombre: data[i][1], stockInicial: data[i][2], precio: data[i][3], vendidos: data[i][4] });
+  }
+  return out;
+}
+
+/* ---------- VENDEDORES ---------- */
+
+function crearVendedor(body) {
+  var sh = getSheet('Vendedores', ['id', 'nombre', 'zona']);
+  var id = 'V-' + new Date().getTime();
+  sh.appendRow([id, body.vendedor.nombre, body.vendedor.zona]);
+  return { id: id };
+}
+
+function readVendedores() {
+  var sh = getSheet('Vendedores', ['id', 'nombre', 'zona']);
+  var data = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < data.length; i++) {
+    out.push({ id: data[i][0], nombre: data[i][1], zona: data[i][2] });
+  }
+  return out;
+}
+
+/* ---------- VENTAS ---------- */
+
+function registrarVenta(body) {
+  var venta = body.venta;
+  var sh = getSheet('Ventas', ['id', 'fecha', 'producto', 'cantidad', 'monto', 'vendedor', 'ubicacion']);
+  var id = 'VT-' + new Date().getTime();
+  sh.appendRow([id, venta.fecha, venta.producto, Number(venta.cantidad), Number(venta.monto), venta.vendedor, venta.ubicacion]);
+
+  // Actualizar contador "vendidos" en Productos
+  var prodSheet = getSheet('Productos', ['id', 'nombre', 'stockInicial', 'precio', 'vendidos']);
+  var data = prodSheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][1] === venta.producto) {
+      var vendidosActual = Number(data[i][4]) || 0;
+      prodSheet.getRange(i + 1, 5).setValue(vendidosActual + Number(venta.cantidad));
+      break;
+    }
+  }
+  return { id: id };
+}
+
+function readVentas() {
+  var sh = getSheet('Ventas', ['id', 'fecha', 'producto', 'cantidad', 'monto', 'vendedor', 'ubicacion']);
+  var data = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < data.length; i++) {
+    out.push({
+      id: data[i][0], fecha: data[i][1], producto: data[i][2],
+      cantidad: data[i][3], monto: data[i][4], vendedor: data[i][5], ubicacion: data[i][6]
+    });
+  }
+  return out;
+}
+
+/* ---------- OKRs ---------- */
+
+function guardarObjetivo(body) {
+  var obj = body.objetivo;
+  var sh = getSheet('Objetivos', ['id', 'objetivo', 'descripcion', 'meta', 'actual']);
+  var id = 'OKR-' + new Date().getTime();
+  sh.appendRow([id, obj.objetivo, obj.descripcion, Number(obj.meta), Number(obj.actual) || 0]);
+  return { id: id };
+}
+
+function actualizarAvanceOKR(body) {
+  var sh = getSheet('Objetivos', ['id', 'objetivo', 'descripcion', 'meta', 'actual']);
+  var data = sh.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0] === body.idObjetivo) {
+      sh.getRange(i + 1, 5).setValue(Number(body.nuevoActual));
+      break;
+    }
+  }
+  return { ok: true };
+}
+
+function readObjetivos() {
+  var sh = getSheet('Objetivos', ['id', 'objetivo', 'descripcion', 'meta', 'actual']);
+  var data = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < data.length; i++) {
+    out.push({ id: data[i][0], objetivo: data[i][1], descripcion: data[i][2], meta: data[i][3], actual: data[i][4] });
+  }
+  return out;
+}
+
+/* ---------- CONFIG (Mistral Key) ---------- */
+
+function guardarConfig(body) {
+  var sh = getSheet('Config', ['mistralKey']);
+  if (sh.getLastRow() < 2) sh.appendRow([body.mistralKey]);
+  else sh.getRange(2, 1).setValue(body.mistralKey);
+  return { ok: true };
+}
